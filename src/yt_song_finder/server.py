@@ -2,6 +2,7 @@
 server.py - Next-Gen Embedded REST API & SonicOracle Microservice.
 """
 import json
+import os
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 from .core import Oracle
@@ -48,6 +49,7 @@ class SonicOracleRequestHandler(BaseHTTPRequestHandler):
 SongFinderRequestHandler = SonicOracleRequestHandler
 
 def start_server(port: int = 8080):
-    server = HTTPServer(("0.0.0.0", port), SonicOracleRequestHandler)
-    print(f"SonicOracle Quantum server running on http://127.0.0.1:{port}")
+    host = os.environ.get("SONIC_ORACLE_HOST", "127.0.0.1")
+    server = HTTPServer((host, port), SonicOracleRequestHandler)
+    print(f"SonicOracle Quantum server running on http://{host}:{port}")
     server.serve_forever()

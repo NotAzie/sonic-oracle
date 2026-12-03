@@ -2,11 +2,14 @@
 cache.py - Dual-tier caching architecture (L1 Memory LRU + L2 SQLite/Disk).
 """
 import json
+import logging
 import sqlite3
 import threading
 from pathlib import Path
 from typing import Any
 from collections import OrderedDict
+
+logger = logging.getLogger(__name__)
 
 class LRUMemoryCache:
     def __init__(self, max_items: int = 1000):
@@ -59,8 +62,8 @@ class DualTierCache:
                     return val
             finally:
                 conn.close()
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("L2 cache read skipped: %s", exc)
         return None
 
     def set(self, key: str, value: Any) -> None:
@@ -72,8 +75,8 @@ class DualTierCache:
                 conn.commit()
             finally:
                 conn.close()
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("L2 cache write skipped: %s", exc)
 
     def close(self):
         """Clean close for test teardown."""

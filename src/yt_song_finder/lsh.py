@@ -25,7 +25,7 @@ class MinHash:
             return [0] * cls._NUM_HASHES
         sig = [_MERSENNE_PRIME] * cls._NUM_HASHES
         for shingle in shingles:
-            h = int(hashlib.md5(shingle.encode("utf-8")).hexdigest()[:8], 16)
+            h = int(hashlib.md5(shingle.encode("utf-8"), usedforsecurity=False).hexdigest()[:8], 16)
             for i in range(cls._NUM_HASHES):
                 val = (cls._A[i] * h + cls._B[i]) % _MERSENNE_PRIME
                 if val < sig[i]:
